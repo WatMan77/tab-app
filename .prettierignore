@@ -1,0 +1,2 @@
+# Paths `bun fmt` skips, on top of .gitignore.
+.claude/

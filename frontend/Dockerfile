@@ -1,4 +1,4 @@
-FROM oven/bun:alpine
+FROM oven/bun:1.5-alpine
 
 WORKDIR /app
 
@@ -13,7 +13,7 @@ WORKDIR /app/frontend
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
 
-RUN bun install --trusted
+RUN bun install --frozen-lockfile
 RUN bun run build
 
 CMD ["bun", "run", "preview", "--", "--host"]

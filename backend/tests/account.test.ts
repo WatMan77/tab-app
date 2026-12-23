@@ -152,3 +152,85 @@ describe("Accounts", () => {
         }
     });
 });
+describe("close tabs with balance <= 0", () => {
+    const login = async (): Promise<string> => {
+        const response = await request(app)
+            .post("/api/login")
+            .send({ ...admin });
+        return response.body.token;
+    };
+
+    // Random balances are rarely <= 0, so give a few accounts known ones
+    const setUpBalances = async () => {
+        const [a, b, c, d] = accounts;
+        await db`UPDATE account SET balance = -500, closed = false WHERE username = ${a!.username}`;
+        await db`UPDATE account SET balance = 0, closed = false WHERE username = ${b!.username}`;
+        await db`UPDATE account SET balance = -100, closed = true WHERE username = ${c!.username}`;
+        await db`UPDATE account SET balance = 500, closed = false WHERE username = ${d!.username}`;
+    };
+
+    test("needs a valid token", async () => {
+        // validateToken answers 400 when the token is missing and 401 when it is invalid
+        await request(app)
+            .post("/api/account/closed/empty")
+            .expect(400);
+        await request(app)
+            .post("/api/account/closed/empty")
+            .set("Authorization", "Bearer not-a-token")
+            .expect(401);
+    });
+
+    test("closes every open account with balance <= 0 and nothing else", async () => {
+        await setUpBalances();
+        const before: { username: string; balance: number; closed: boolean }[] =
+            await db`SELECT username, balance, closed FROM account`;
+        const expectedClosed = before.filter(a => a.balance <= 0 && !a.closed).length;
+        expect(expectedClosed).toBeGreaterThanOrEqual(2);
+
+        const token = await login();
+        const response = await request(app)
+            .post("/api/account/closed/empty")
+            .set("Authorization", `Bearer ${token}`)
+            .expect(200);
+        expect(response.body.closed).toBe(expectedClosed);
+        expect(response.body.message).toBe(`Closed ${expectedClosed} tabs`);
+
+        const after: { username: string; balance: number; closed: boolean }[] =
+            await db`SELECT username, balance, closed FROM account`;
+        for (const acc of after) {
+            const old = before.find(a => a.username === acc.username)!;
+            // Empty accounts are closed, the rest keep the status they had
+            expect(acc.closed).toBe(acc.balance <= 0 ? true : old.closed);
+        }
+    });
+
+    test("clears the cached account list", async () => {
+        await setUpBalances();
+        // Fill the cache, so a stale entry would be served afterwards
+        await request(app).get("/api/account").expect(200);
+
+        const token = await login();
+        await request(app)
+            .post("/api/account/closed/empty")
+            .set("Authorization", `Bearer ${token}`)
+            .expect(200);
+
+        const response = await request(app).get("/api/account").expect(200);
+        const a = (response.body as Account[]).find(x => x.username === accounts[0]!.username);
+        expect(a?.closed).toBe(true);
+    });
+
+    test("a second call closes nothing", async () => {
+        await setUpBalances();
+        const token = await login();
+        await request(app)
+            .post("/api/account/closed/empty")
+            .set("Authorization", `Bearer ${token}`)
+            .expect(200);
+        const response = await request(app)
+            .post("/api/account/closed/empty")
+            .set("Authorization", `Bearer ${token}`)
+            .expect(200);
+        expect(response.body).toEqual({ closed: 0, message: "Closed 0 tabs" });
+    });
+});

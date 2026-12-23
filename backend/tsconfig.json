@@ -2,14 +2,14 @@
   "compilerOptions": {
     // Enable latest features
     "lib": [
-      "ESNext",
-      "DOM"
+      "ESNext"
     ],
     "target": "ESNext",
     "module": "ESNext",
     "moduleDetection": "force",
-    "jsx": "react-jsx",
     "allowJs": true,
+    // TypeScript 6+ no longer includes @types packages automatically. bun brings in node's `process`.
+    "types": ["bun"],
     // Bundler mode
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
@@ -26,8 +26,6 @@
   },
   "exclude": [
     "node_modules",
-    "dist",
-    "**/.eslintrc.cjs",
-    "**/eslint.config.cjs"
+    "dist"
   ]
 }

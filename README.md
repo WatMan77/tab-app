@@ -98,4 +98,12 @@ Insert downloaded .sql file to the running databse
 `./restore.sh production`
 
 ## Run production
-In the root of the project, run `bun run production` 
+In the root of the project, run `bun run production`
+
+The backend image is a native executable built with `bun compile` (see `backend/Dockerfile`). It runs from `/app`
+with `migrations/` beside it, because the migrations are read from disk at startup. A new file the backend reads at
+runtime has to be copied into the image in the Dockerfile too. Type errors fail the image build.
+
+## Lint and type-check
+`bun run lint` and `bun check` in `backend/` or `frontend/`. Both are built into Bun 1.5, so there is no ESLint or
+TypeScript to install. Lint rules can be changed under `[lint.rules]` in that package's `bunfig.toml`. 

@@ -15,6 +15,12 @@
     "noEmit": true,
     // TS 6 no longer pulls in every @types package by default
     "types": ["bun"],
+    // Bun installs file:../common as a copy inside node_modules, and Playwright doesn't transform
+    // TypeScript under node_modules (Node then refuses to strip its types). Pointing at the source
+    // keeps it outside node_modules, so runtime imports like Color still load.
+    "paths": {
+      "@app/common": ["../common/src/index.ts"]
+    },
 
     // Best practices
     "strict": true,

@@ -4,7 +4,7 @@ import { EMPTY_DRAFT } from "./UpdateBalance";
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import type { Account, UpdateAccount } from "@app/common";
 import NewUser from "./NewAccount";
-import { Button, Dialog, DialogContentText, DialogTitle, TextField } from "@mui/material";
+import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, TextField } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import "../../styling/balanceadmin.scss";
 import { toast } from "react-toastify";
@@ -21,6 +21,7 @@ const BalanceAdmin = () => {
   const [filterInput, setFilterInput] = useState("");
   const [showClosed, setShowClosed] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [confirmCloseTabs, setConfirmCloseTabs] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -136,6 +137,23 @@ const BalanceAdmin = () => {
       console.log(e);
     }
   }, [requestOptions, invalidateAccounts]);
+
+  // Closes every open tab with balance <= 0, the same as the daily cron job.
+  const handleCloseTabs = async () => {
+    setConfirmCloseTabs(false);
+    try {
+      const { data } = await axios.post<{ closed: number; message: string }>("/api/account/closed/empty", {}, requestOptions);
+      toast.success(data.message);
+      invalidateAccounts();
+    } catch (e: unknown) {
+      if (axios.isAxiosError(e)) {
+        toast.error("Error closing tabs: " + (e.response?.data?.error ?? e.message));
+      } else {
+        toast.error("Unexpected error: " + e);
+      }
+      console.log(e);
+    }
+  };
 
   const handleChangeConfirm = async () => {
     const updatedChangeUsers: UpdateAccount[] = accounts.flatMap((account) => {
@@ -271,6 +289,21 @@ const BalanceAdmin = () => {
 
       </Dialog>
 
+      <Dialog open={confirmCloseTabs} onClose={() => setConfirmCloseTabs(false)}>
+        <DialogTitle>Close tabs with no money left?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Every open tab with a balance of 0 or less will be closed.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmCloseTabs(false)}>Cancel</Button>
+          <Button variant="contained" onClick={handleCloseTabs}>
+            Close tabs
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       <div className="balance-footer">
         <div className="container">
           <p>
@@ -278,6 +311,10 @@ const BalanceAdmin = () => {
           </p>
           <Button variant="contained" onClick={() => setShowStats(true)}>
             Copy stats
+          </Button>
+
+          <Button variant="contained" onClick={() => setConfirmCloseTabs(true)}>
+            Close tabs ≤ 0
           </Button>
 
           <Button variant="contained" onClick={handleChangeConfirm}>

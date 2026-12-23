@@ -22,7 +22,7 @@ const App = () => {
           navigate("/create-admin")
         }
       })
-  }, [])
+  }, [navigate])
 
   const [users, setUsers] = useState<{ user: Account; pressed: boolean }[]>([]);
   const [drinkStates, setDrinkStates] = useState<

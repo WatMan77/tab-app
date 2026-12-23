@@ -52,6 +52,13 @@ The password in `POSTGRES_URL` has to match `POSTGRES_PASSWORD`.
 
 `bun run dev`
 
+## Formatting
+
+Run `bun fmt` from the repo root to format everything, or `bun fmt --check` to only check (CI runs
+the check). Options are in the root `bunfig.toml` and indentation is in `.editorconfig`. To make
+`git blame` skip the commit that reformatted the codebase, run
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
+
 # Run tests
 
 ## Backend Tests

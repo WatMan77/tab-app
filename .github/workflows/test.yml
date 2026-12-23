@@ -14,6 +14,9 @@ jobs:
         with:
           bun-version: 1.5.x
 
+      - name: Check formatting
+        run: bun fmt --check
+
       - name: Install backend deps
         working-directory: ./backend
         run: bun install

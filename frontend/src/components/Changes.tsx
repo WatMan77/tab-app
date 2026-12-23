@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement } from "react";
 import type { BalanceChangeInfo, Account } from "@app/common";
-import axios from 'axios';
+import axios from "axios";
 import {
   Select,
   MenuItem,
@@ -17,15 +17,12 @@ const Changes = () => {
   const [users, setUsers] = useState<Account[]>([]);
   const [page, setPage] = useState<number>(1);
 
-
   useEffect(() => {
-    axios.get("/api/changes?page=" + page)
-      .then(res => setChanges(res.data));
+    axios.get("/api/changes?page=" + page).then((res) => setChanges(res.data));
 
-    axios.get("/api/account")
-      .then(res => {
-        setUsers(res.data);
-      });
+    axios.get("/api/account").then((res) => {
+      setUsers(res.data);
+    });
   }, [page]);
 
   const compareAccounts = (a: Account, b: Account): number => {
@@ -68,19 +65,18 @@ const Changes = () => {
       }
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
-        const message = e?.response?.data && e.response.data !== "" ?
-          e.response.data : e.message;
-        toast.error("Error fetching new user : " + JSON.stringify(message))
+        const message = e?.response?.data && e.response.data !== "" ? e.response.data : e.message;
+        toast.error("Error fetching new user : " + JSON.stringify(message));
       } else if (e instanceof Error) {
-        toast.error("Error fetching new user: " + e.message)
+        toast.error("Error fetching new user: " + e.message);
       } else {
-        toast.error("Unexpected error")
+        toast.error("Unexpected error");
       }
     }
   };
   const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
-  }
+  };
   return (
     <div className="transactions-container">
       <FormControl className="form-control">

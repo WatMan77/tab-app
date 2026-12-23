@@ -7,7 +7,7 @@ import axios from "axios";
 const PriceList: React.FC = () => {
   const { isPending, error, data } = useQuery({
     queryKey: ["products"],
-    queryFn: () => axios.get("/api/product").then(res => res.data),
+    queryFn: () => axios.get("/api/product").then((res) => res.data),
   });
 
   if (isPending) {
@@ -45,9 +45,7 @@ const PriceList: React.FC = () => {
             <tr key={p.name}>
               <td>
                 {p.name}{" "}
-                {p.color !== Color.EMPTY && (
-                  <span className={getColorClass(p.color)}></span>
-                )}
+                {p.color !== Color.EMPTY && <span className={getColorClass(p.color)}></span>}
               </td>
               <td>{(p.pricein / 100).toFixed(2)}</td>
               <td>{(p.priceout / 100).toFixed(2)} </td>

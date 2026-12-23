@@ -2,7 +2,7 @@ import { TextField, Button } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../styling/login.scss";
-import axios from 'axios';
+import axios from "axios";
 import { toast } from "react-toastify";
 
 const AdminLogin = () => {
@@ -25,21 +25,17 @@ const AdminLogin = () => {
       const response = await axios.post("/api/login/", body, requestOptions);
 
       const token = `Bearer ${response.data.token}`;
-      window.localStorage.setItem(
-        "loggedPiikkiAdmin",
-        JSON.stringify({ username, token })
-      );
+      window.localStorage.setItem("loggedPiikkiAdmin", JSON.stringify({ username, token }));
       navigate("/");
     } catch (e: unknown) {
       console.log("LOGIN FAILED!");
       if (axios.isAxiosError(e)) {
-        const message = e?.response?.data && e.response.data !== "" ?
-          e.response.data : e.message;
-        toast.error("Login failed: " + message)
+        const message = e?.response?.data && e.response.data !== "" ? e.response.data : e.message;
+        toast.error("Login failed: " + message);
       } else if (e instanceof Error) {
-        toast.error(e.message)
+        toast.error(e.message);
       } else {
-        toast.error("Unexpected error")
+        toast.error("Unexpected error");
       }
       console.log(e);
     }

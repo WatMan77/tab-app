@@ -10,19 +10,17 @@ const ProductAdmin = () => {
 
   const fetchProducts = () => {
     try {
-      axios.get("/api/product")
-        .then(res => {
-          setProducts(res.data as Product[]);
-        });
+      axios.get("/api/product").then((res) => {
+        setProducts(res.data as Product[]);
+      });
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
-        const message = e?.response?.data && e.response.data !== "" ?
-          e.response.data : e.message;
-        toast.error("Error fetching products: " + message)
+        const message = e?.response?.data && e.response.data !== "" ? e.response.data : e.message;
+        toast.error("Error fetching products: " + message);
       } else if (e instanceof Error) {
-        toast.error(e.message)
+        toast.error(e.message);
       } else {
-        toast.error("Unexpected error")
+        toast.error("Unexpected error");
       }
     }
   };
@@ -44,11 +42,7 @@ const ProductAdmin = () => {
         {[...products]
           .sort((a, b) => a.name.localeCompare(b.name))
           .map((p) => (
-            <EditProduct
-              key={p.name}
-              product={p}
-              fetchProducts={fetchProducts}
-            />
+            <EditProduct key={p.name} product={p} fetchProducts={fetchProducts} />
           ))}
       </div>
     </div>

@@ -1,4 +1,4 @@
-import express from 'express';
+import express from "express";
 import { db, clearDatabase, initDb, testToolsAllowed } from "./src/database";
 import { redisClient, toNewAccount } from "./src/utils";
 import type { Account } from "@app/common";
@@ -8,13 +8,13 @@ import { transactionRouter } from "./src/routes/transaction";
 import { adminRouter } from "./src/routes/admin";
 import { loginRouter } from "./src/routes/login";
 import { balanceRouter } from "./src/routes/balance";
-import { closeRouter } from './src/routes/closed';
-import { changeRouter } from './src/routes/change';
+import { closeRouter } from "./src/routes/closed";
+import { changeRouter } from "./src/routes/change";
 import * as testValues from "./tests/db_values";
 import cors from "cors";
-import './src/cron-jobs';
-import { Server } from 'socket.io';
-import { validateToken } from './src/middlewares';
+import "./src/cron-jobs";
+import { Server } from "socket.io";
+import { validateToken } from "./src/middlewares";
 import { createServer } from "http";
 
 const app = express();
@@ -23,14 +23,14 @@ const io = new Server(server, {
     cors: {
         origin: "*",
         methods: ["*"],
-        allowedHeaders: ["Content-Type"]
-    }
+        allowedHeaders: ["Content-Type"],
+    },
 });
 
 app.use(express.json());
 app.use(cors());
 
-const PORT = process.env['PORT'] || 3000;
+const PORT = process.env["PORT"] || 3000;
 
 app.use("/api/account/closed", closeRouter);
 app.use("/api/account", accountRouter);
@@ -63,7 +63,6 @@ if (testToolsAllowed) {
             `;
 
             res.status(201).send("OK");
-
         } catch (e) {
             console.log(e);
         }
@@ -93,7 +92,6 @@ if (testToolsAllowed) {
     });
 }
 
-
 // New user has been added
 app.post("/api/newaccount", validateToken, async (req, res) => {
     try {
@@ -117,7 +115,6 @@ if (Bun.env.NODE_ENV !== "test") {
         return console.log("Server running on port " + PORT);
     });
 }
-
 
 export default server;
 export { io };

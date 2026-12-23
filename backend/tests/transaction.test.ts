@@ -23,22 +23,24 @@ beforeEach(async () => {
     await clearDatabase();
 
     accounts = [
-        ...new Map(Array.from({ length: accountAmount }, () => createRandomAccount())
-            .map(acc => [acc.username, acc])
-        ).values()
-
+        ...new Map(
+            Array.from({ length: accountAmount }, () => createRandomAccount()).map((acc) => [
+                acc.username,
+                acc,
+            ]),
+        ).values(),
     ];
     products = [
-        ...new Map(Array.from({ length: productAmount }, () => createRandomProduct())
-            .map(acc => [acc.name, acc])
-        ).values()
+        ...new Map(
+            Array.from({ length: productAmount }, () => createRandomProduct()).map((acc) => [
+                acc.name,
+                acc,
+            ]),
+        ).values(),
     ];
 
     for (const a of accounts) {
-        const response = await request(app)
-            .post("/api/account")
-            .send(a)
-            .expect(201);
+        const response = await request(app).post("/api/account").send(a).expect(201);
         a.id = response.body.id;
     }
 
@@ -66,18 +68,12 @@ describe("Transaction", () => {
             const amount = faker.number.int({ min: 1, max: 10 });
             const transaction: Transaction = {
                 items: [{ name: product.name, amount }],
-                users: [account]
+                users: [account],
             };
-            await request(app)
-                .post("/api/transaction")
-                .send(transaction)
-                .expect(200);
+            await request(app).post("/api/transaction").send(transaction).expect(200);
 
             // Check that the logs have the transaction
-            const logs = await request(app)
-                .get("/api/transaction")
-                .expect(200);
-
+            const logs = await request(app).get("/api/transaction").expect(200);
 
             const response: LogInformation = logs.body;
             const t_info = response.logs;
@@ -88,44 +84,40 @@ describe("Transaction", () => {
             expect(t_info[i]).toHaveProperty("amount");
             expect(t_info[i]).toHaveProperty("transaction_date");
 
-
             // Check that the amount subtracted is correct
-            const db_accounts = await request(app)
-                .get("/api/account/transactions")
-                .expect(200);
+            const db_accounts = await request(app).get("/api/account/transactions").expect(200);
 
-            const user: Account = db_accounts.body.find((x: Account) => x.username === account.username);
+            const user: Account = db_accounts.body.find(
+                (x: Account) => x.username === account.username,
+            );
             expect(user).toBeDefined();
-            expect(user.balance).toBe(account.balance! - (product.pricein * amount));
+            expect(user.balance).toBe(account.balance! - product.pricein * amount);
         }
     });
 
     test("many users, many different products", async () => {
-
         // Reset data for this database
-        const items = products.map(p => ({ name: p.name, amount: faker.number.int({ min: 1, max: 10 }) }));
+        const items = products.map((p) => ({
+            name: p.name,
+            amount: faker.number.int({ min: 1, max: 10 }),
+        }));
 
         const transaction: Transaction = {
             items,
-            users: accounts
+            users: accounts,
         };
 
-        await request(app)
-            .post("/api/transaction")
-            .send(transaction)
-            .expect(200);
+        await request(app).post("/api/transaction").send(transaction).expect(200);
 
-        const db_accounts = await request(app)
-            .get("/api/account/transactions")
-            .expect(200);
+        const db_accounts = await request(app).get("/api/account/transactions").expect(200);
 
         const totalCost = transaction.items.reduce((total, { name, amount }) => {
-            return total + products.find(p => p.name === name)!.pricein * amount;
+            return total + products.find((p) => p.name === name)!.pricein * amount;
         }, 0);
 
         for (const u of db_accounts.body) {
             // First find the original price
-            const original = accounts.find(x => x.username === u.username);
+            const original = accounts.find((x) => x.username === u.username);
             expect(original).toBeDefined();
             expect(u.balance).toBe(original!.balance! - totalCost);
         }
@@ -137,13 +129,10 @@ describe("Transaction", () => {
         const product = products[0];
         const transaction: Transaction = {
             items: [{ name: product.name, amount: 2 }],
-            users: [ghost, valid]
+            users: [ghost, valid],
         };
 
-        const response = await request(app)
-            .post("/api/transaction")
-            .send(transaction)
-            .expect(207);
+        const response = await request(app).post("/api/transaction").send(transaction).expect(207);
         expect(response.body).toEqual(["Unknown account ghost"]);
 
         const [row] = await db`SELECT balance FROM account WHERE id = ${valid.id!.toString()}`;
@@ -156,13 +145,13 @@ describe("Transaction", () => {
     test("all accounts unknown returns 400 and writes nothing", async () => {
         const transaction: Transaction = {
             items: [{ name: products[0].name, amount: 1 }],
-            users: [{ ...accounts[0], id: 999998, username: "ghost1" }, { ...accounts[1], id: 999999, username: "ghost2" }]
+            users: [
+                { ...accounts[0], id: 999998, username: "ghost1" },
+                { ...accounts[1], id: 999999, username: "ghost2" },
+            ],
         };
 
-        await request(app)
-            .post("/api/transaction")
-            .send(transaction)
-            .expect(400);
+        await request(app).post("/api/transaction").send(transaction).expect(400);
 
         const rows = await db`SELECT user_id FROM transaction`;
         expect(rows).toHaveLength(0);
@@ -182,41 +171,49 @@ describe("Transaction", () => {
             `;
 
         const transaction: Transaction = {
-            items: [{ name: product.name, amount: 1 }, { name: products[1].name, amount: 2 }],
-            users: [doomed, valid]
+            items: [
+                { name: product.name, amount: 1 },
+                { name: products[1].name, amount: 2 },
+            ],
+            users: [doomed, valid],
         };
 
-        const response = await request(app)
-            .post("/api/transaction")
-            .send(transaction)
-            .expect(207);
+        const response = await request(app).post("/api/transaction").send(transaction).expect(207);
         expect(response.body).toEqual(["Transaction failed for " + doomed.username]);
 
         // The doomed user's INSERTs were rolled back and the balance is untouched
-        const [doomedRow] = await db`SELECT balance FROM account WHERE id = ${doomed.id!.toString()}`;
+        const [doomedRow] =
+            await db`SELECT balance FROM account WHERE id = ${doomed.id!.toString()}`;
         expect(doomedRow.balance).toBe(minInt);
-        const doomedLogs = await db`SELECT * FROM transaction WHERE user_id = ${doomed.id!.toString()}`;
+        const doomedLogs =
+            await db`SELECT * FROM transaction WHERE user_id = ${doomed.id!.toString()}`;
         expect(doomedLogs).toHaveLength(0);
 
         // The other user in the same request was still charged
-        const validLogs = await db`SELECT * FROM transaction WHERE user_id = ${valid.id!.toString()}`;
+        const validLogs =
+            await db`SELECT * FROM transaction WHERE user_id = ${valid.id!.toString()}`;
         expect(validLogs).toHaveLength(2);
     });
 
     // Correct pincodes are tested in previous tests
     test("wrong pincode doesn't allow for updating balance", async () => {
         // There is a small bug when it comes to filtering by date
-        const pinAccounts = accounts.filter(a => a.pincode && a.unlocked_until && normalize(a.unlocked_until) < normalize(new Date()));
-        const users = pinAccounts.map(a => ({ ...a, pincode: a.pincode!.split("").reverse().join("") }));
+        const pinAccounts = accounts.filter(
+            (a) =>
+                a.pincode &&
+                a.unlocked_until &&
+                normalize(a.unlocked_until) < normalize(new Date()),
+        );
+        const users = pinAccounts.map((a) => ({
+            ...a,
+            pincode: a.pincode!.split("").reverse().join(""),
+        }));
         const transaction: Transaction = {
-            items: products.map(p => ({ name: p.name, amount: 1 })),
-            users: users
+            items: products.map((p) => ({ name: p.name, amount: 1 })),
+            users: users,
         };
 
-        await request(app)
-            .post("/api/transaction")
-            .send(transaction)
-            .expect(400); // Test is bit flunky
+        await request(app).post("/api/transaction").send(transaction).expect(400); // Test is bit flunky
         /*for (const account of users) {
             expect(response.text).toContain("Wrong pincode for " + account.username)
         }*/

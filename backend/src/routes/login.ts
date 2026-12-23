@@ -6,13 +6,14 @@ const router = express.Router();
 
 router.post("/", async (req, res) => {
     try {
-
         const { username, password } = req.body;
-        const query: { username: string; hash: string } = (await db`
+        const query: { username: string; hash: string } = (
+            await db`
         SELECT *
         FROM admin
         WHERE username = ${username}
-        `)[0];
+        `
+        )[0];
 
         //Check the validity of the query.
         if (!query || !query.username || !query.hash) {
@@ -40,7 +41,6 @@ router.post("/", async (req, res) => {
         }
         const token = jwt.sign(username, process.env["SECRET"]!);
         return res.status(200).send({ token });
-
     } catch (e) {
         res.status(400).send(e);
         console.log(e);

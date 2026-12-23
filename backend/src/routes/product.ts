@@ -1,7 +1,7 @@
 import express from "express";
 import { db } from "../database";
-import type { Product } from '@app/common';
-import { cleanRedisProducts, toNewProduct } from '../utils';
+import type { Product } from "@app/common";
+import { cleanRedisProducts, toNewProduct } from "../utils";
 import { validateToken } from "../middlewares";
 import { redisClient } from "../utils";
 
@@ -61,7 +61,7 @@ router.put("/", validateToken, async (req, res) => {
 router.delete("/:name", validateToken, async (req, res) => {
     try {
         // Express 5 types params as `string | string[]` (wildcards yield arrays); `:name` is a string
-        const param = req.params['name'];
+        const param = req.params["name"];
         const name: string = typeof param === "string" ? decodeURIComponent(param) : "";
 
         if (!name || name.length == 0) {

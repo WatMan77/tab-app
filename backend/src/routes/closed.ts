@@ -27,7 +27,10 @@ router.put("/", validateToken, async (req, res) => {
 router.post("/empty", validateToken, async (_req, res) => {
     try {
         const closed = await closeEmptyAccounts();
-        res.status(200).json({ closed, message: `Closed ${closed} ${closed === 1 ? "tab" : "tabs"}` });
+        res.status(200).json({
+            closed,
+            message: `Closed ${closed} ${closed === 1 ? "tab" : "tabs"}`,
+        });
     } catch (e) {
         console.log(e);
         res.status(500).json({ error: "Closing tabs failed" });

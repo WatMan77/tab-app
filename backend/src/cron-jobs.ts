@@ -1,6 +1,6 @@
-import { db } from './database';
-import { cleanRedisAccounts } from './utils';
-import { io } from '..';
+import { db } from "./database";
+import { cleanRedisAccounts } from "./utils";
+import { io } from "..";
 
 // Closes every open account with balance <= 0, clears the account cache and tells clients.
 // Used by the daily cron job and by the admin "Close tabs" button (POST /api/account/closed/empty).
@@ -14,7 +14,7 @@ const closeEmptyAccounts = async (): Promise<number> => {
         `;
     // GET /api/account is cached for 600 s, so clients would otherwise refetch stale accounts
     await cleanRedisAccounts();
-    io.emit('accounts-updated');
+    io.emit("accounts-updated");
     return rows.length;
 };
 
@@ -26,6 +26,6 @@ const checkBalanceCron = async () => {
     }
 };
 
-Bun.cron('0 12 * * *', checkBalanceCron);
+Bun.cron("0 12 * * *", checkBalanceCron);
 
 export { closeEmptyAccounts };

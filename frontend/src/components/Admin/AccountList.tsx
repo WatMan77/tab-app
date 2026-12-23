@@ -36,8 +36,7 @@ const AccountList: React.FC<{
   useLayoutEffect(() => {
     const el = listRef.current;
     if (!el) return;
-    const measure = () =>
-      setScrollMargin(el.getBoundingClientRect().top + window.scrollY);
+    const measure = () => setScrollMargin(el.getBoundingClientRect().top + window.scrollY);
     measure();
     const observer = new ResizeObserver(measure);
     if (el.parentElement) observer.observe(el.parentElement);
@@ -58,10 +57,7 @@ const AccountList: React.FC<{
   });
 
   return (
-    <div
-      ref={listRef}
-      style={{ position: "relative", height: virtualizer.getTotalSize() }}
-    >
+    <div ref={listRef} style={{ position: "relative", height: virtualizer.getTotalSize() }}>
       {virtualizer.getVirtualItems().map((item) => {
         const account = accounts[item.index]!;
         return (

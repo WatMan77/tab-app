@@ -5,8 +5,7 @@ import { clearDatabase, db, initDb } from "../src/database";
 import { admin, createRandomAccount, products } from "./db_values";
 import { type Account } from "@app/common";
 import { commonFieldMap, redisClient, toNewAccount } from "../src/utils";
-import { faker } from '@faker-js/faker';
-
+import { faker } from "@faker-js/faker";
 
 const accountAmount = 40;
 let accounts: Account[] = [];
@@ -14,12 +13,16 @@ let accounts: Account[] = [];
 beforeAll(() => {
     faker.seed(479407);
     accounts = [
-        ...new Map(Array.from({ length: accountAmount }, () => createRandomAccount()).map(acc => [acc.username, acc])).values()
+        ...new Map(
+            Array.from({ length: accountAmount }, () => createRandomAccount()).map((acc) => [
+                acc.username,
+                acc,
+            ]),
+        ).values(),
     ];
 });
 
 beforeEach(async () => {
-
     await redisClient.flushAll();
     await initDb();
     await clearDatabase();
@@ -36,7 +39,6 @@ beforeEach(async () => {
     INSERT INTO admin (username, hash)
     VALUES (${admin.username}, ${hash})
     `;
-
 });
 
 afterAll(() => {
@@ -46,18 +48,17 @@ afterAll(() => {
 
 describe("Accounts", () => {
     test("get all users", async () => {
-        const response = await request(app)
-            .get("/api/account/transactions");
+        const response = await request(app).get("/api/account/transactions");
         const body = response.body as unknown[];
         expect(body).toBeArray();
         // The route is open, so it must never hand out the password hashes
-        body.forEach(a => expect(a).not.toHaveProperty("pincode"));
+        body.forEach((a) => expect(a).not.toHaveProperty("pincode"));
 
-        const accs: Account[] = body.map(a => toNewAccount(a));
+        const accs: Account[] = body.map((a) => toNewAccount(a));
 
         // Ensure every account in "accounts" list exists in the response
-        accs.forEach(a => {
-            const found = accounts.find(x => x.username == a.username);
+        accs.forEach((a) => {
+            const found = accounts.find((x) => x.username == a.username);
             expect(found).toBeDefined();
 
             const expected = { ...found! };
@@ -99,17 +100,16 @@ describe("Accounts", () => {
                 .expect(201);
         }
 
-        const response = await request(app)
-            .get("/api/account/transactions");
+        const response = await request(app).get("/api/account/transactions");
         const body: unknown[] = response.body as unknown[];
         expect(body).toBeArray();
-        const accs: Account[] = body.map(a => toNewAccount(a));
+        const accs: Account[] = body.map((a) => toNewAccount(a));
         expect(accs).toHaveLength(accounts.length + newAccounts.length);
 
         // Ensure every account in "accounts" list exists in the response
         // New ones
         for (const a of newAccounts) {
-            const found = accs.find(x => x.username === a.username);
+            const found = accs.find((x) => x.username === a.username);
             expect(found).toBeDefined();
 
             const commonFielded = commonFieldMap(a, found);
@@ -120,7 +120,7 @@ describe("Accounts", () => {
 
         // Old ones
         for (const a of accounts) {
-            const found = accs.find(x => x.username == a.username);
+            const found = accs.find((x) => x.username == a.username);
             expect(found).toBeDefined();
             const commonFielded = commonFieldMap(a, found);
             delete a?.pincode;
@@ -148,7 +148,9 @@ describe("Accounts", () => {
                 .set("Authorization", `Bearer ${token}`)
                 .send(newAccount)
                 .expect(400);
-            expect(response.body.detail).toBe(`Key (username)=(${newAccount.username}) already exists.`);
+            expect(response.body.detail).toBe(
+                `Key (username)=(${newAccount.username}) already exists.`,
+            );
         }
     });
 });
@@ -171,9 +173,7 @@ describe("close tabs with balance <= 0", () => {
 
     test("needs a valid token", async () => {
         // validateToken answers 400 when the token is missing and 401 when it is invalid
-        await request(app)
-            .post("/api/account/closed/empty")
-            .expect(400);
+        await request(app).post("/api/account/closed/empty").expect(400);
         await request(app)
             .post("/api/account/closed/empty")
             .set("Authorization", "Bearer not-a-token")
@@ -184,7 +184,7 @@ describe("close tabs with balance <= 0", () => {
         await setUpBalances();
         const before: { username: string; balance: number; closed: boolean }[] =
             await db`SELECT username, balance, closed FROM account`;
-        const expectedClosed = before.filter(a => a.balance <= 0 && !a.closed).length;
+        const expectedClosed = before.filter((a) => a.balance <= 0 && !a.closed).length;
         expect(expectedClosed).toBeGreaterThanOrEqual(2);
 
         const token = await login();
@@ -198,7 +198,7 @@ describe("close tabs with balance <= 0", () => {
         const after: { username: string; balance: number; closed: boolean }[] =
             await db`SELECT username, balance, closed FROM account`;
         for (const acc of after) {
-            const old = before.find(a => a.username === acc.username)!;
+            const old = before.find((a) => a.username === acc.username)!;
             // Empty accounts are closed, the rest keep the status they had
             expect(acc.closed).toBe(acc.balance <= 0 ? true : old.closed);
         }
@@ -216,7 +216,7 @@ describe("close tabs with balance <= 0", () => {
             .expect(200);
 
         const response = await request(app).get("/api/account").expect(200);
-        const a = (response.body as Account[]).find(x => x.username === accounts[0]!.username);
+        const a = (response.body as Account[]).find((x) => x.username === accounts[0]!.username);
         expect(a?.closed).toBe(true);
     });
 

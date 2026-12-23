@@ -22,10 +22,9 @@ router.get("/:id", async (req, res) => {
         const count = await db`SELECT COUNT(*) AS count FROM admin_change WHERE id=${id};`;
         const returnObj = {
             count: count[0].count,
-            changes
+            changes,
         };
         res.status(200).send(returnObj);
-
     } catch (e) {
         res.status(400).send(e);
         console.error(e);
@@ -41,19 +40,18 @@ router.get("/", async (req, res) => {
         const page = parseInt(req.query["page"]?.toString() ?? "") || 1;
         const limit = 50;
         const offset = (page - 1) * limit;
-        const changes = (await db`
+        const changes = await db`
         SELECT change_date, change, username
         FROM admin_change
         JOIN account ON admin_change.id = account.id
         ORDER BY change_date DESC
         OFFSET ${offset}
         LIMIT ${limit}
-        `);
+        `;
         const count = await db`SELECT COUNT(*) FROM admin_change;`;
         const returnObj = {
             count: count[0].count,
-            changes
-
+            changes,
         };
         await redisClient.set(CACHE_CHANGE, JSON.stringify(returnObj));
         res.status(200).send(returnObj);
@@ -61,8 +59,6 @@ router.get("/", async (req, res) => {
         res.status(400).send(e);
         console.error(e);
     }
-
 });
-
 
 export { router as changeRouter };

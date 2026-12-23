@@ -18,9 +18,7 @@ const Drink: React.FC<{
   const drinkColor = `drink-color drink-color--${drink.color.toLowerCase()}`;
 
   const removeDrink = () => {
-    const currentAmount = drinkStates.find(
-      (p) => p.product.name === drink.name
-    );
+    const currentAmount = drinkStates.find((p) => p.product.name === drink.name);
     if (currentAmount && currentAmount.amount >= 1) {
       add(sum - drink.pricein);
       updateAmount(drink.name, -1);
@@ -41,20 +39,10 @@ const Drink: React.FC<{
           color="secondary"
           aria-label="outlined primary button group"
         >
-          <Button
-            className="minus"
-            color="secondary"
-            onClick={removeDrink}
-            variant="contained"
-          >
+          <Button className="minus" color="secondary" onClick={removeDrink} variant="contained">
             -
           </Button>{" "}
-          <Button
-            className="plus"
-            color="secondary"
-            onClick={addDrink}
-            variant="contained"
-          >
+          <Button className="plus" color="secondary" onClick={addDrink} variant="contained">
             +
           </Button>
         </ButtonGroup>

@@ -2,11 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.tsx";
 import "./index.scss";
-import {
-  createBrowserRouter,
-  Navigate,
-  RouterProvider,
-} from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import AdminLogin from "./components/Admin/Admin.tsx";
 import NavBar from "./components/NavBar.tsx";
 import BalanceAdmin from "./components/Admin/BalanceAdmin.tsx";
@@ -92,7 +88,7 @@ const router = createBrowserRouter([
         <NavBar />
         <CreateAdmin />
       </>
-    )
+    ),
   },
   {
     path: "*",
@@ -134,5 +130,5 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <RouterProvider router={router}></RouterProvider>
       </QueryClientProvider>
     </ThemeProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

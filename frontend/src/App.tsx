@@ -5,36 +5,29 @@ import "./styling/accounts.scss";
 import CategoryWrapper from "./components/CategoryWrapper";
 import ProductContainer from "./components/ProductContainer";
 import { io } from "socket.io-client";
-import axios from 'axios';
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
-
 
 const socket = io(import.meta.env["VITE_API_URL"] || "http://localhost:3000");
 
 const App = () => {
   const navigate = useNavigate();
 
-
   useEffect(() => {
-    axios.get("/api/admin/admin-check")
-      .then(({ data }) => {
-        if (!data.adminExists) {
-          navigate("/create-admin")
-        }
-      })
-  }, [navigate])
+    axios.get("/api/admin/admin-check").then(({ data }) => {
+      if (!data.adminExists) {
+        navigate("/create-admin");
+      }
+    });
+  }, [navigate]);
 
   const [users, setUsers] = useState<{ user: Account; pressed: boolean }[]>([]);
-  const [drinkStates, setDrinkStates] = useState<
-    { product: Product; amount: number }[]
-  >([]);
+  const [drinkStates, setDrinkStates] = useState<{ product: Product; amount: number }[]>([]);
   const [vanhatNameFilter, setVanhatNameFilter] = useState("");
 
   const changePress = (id: number) => {
     setUsers((prevUsers) =>
-      prevUsers.map((user) =>
-        user.user.id! === id ? { ...user, pressed: !user.pressed } : user
-      )
+      prevUsers.map((user) => (user.user.id! === id ? { ...user, pressed: !user.pressed } : user)),
     );
   };
 
@@ -50,14 +43,12 @@ const App = () => {
   };
 
   const fetchAccounts = (): void => {
-    axios.get("/api/account/transactions")
-      .then((data) => {
-        const sorted = [...data.data].sort(
-          (a: { username: string }, b: { username: string }) =>
-            a.username.localeCompare(b.username)
-        );
-        setUsers(sorted.map((user: Account) => ({ user, pressed: false })));
-      });
+    axios.get("/api/account/transactions").then((data) => {
+      const sorted = [...data.data].sort((a: { username: string }, b: { username: string }) =>
+        a.username.localeCompare(b.username),
+      );
+      setUsers(sorted.map((user: Account) => ({ user, pressed: false })));
+    });
   };
 
   const resetStates = (): void => {
@@ -91,15 +82,14 @@ const App = () => {
   }, []);
   useEffect(() => {
     fetchAccounts();
-    axios.get("/api/product")
-      .then(res => {
-        const products: Product[] = res.data;
-        setDrinkStates(
-          products.map((x) => {
-            return { product: x, amount: 0 };
-          })
-        );
-      });
+    axios.get("/api/product").then((res) => {
+      const products: Product[] = res.data;
+      setDrinkStates(
+        products.map((x) => {
+          return { product: x, amount: 0 };
+        }),
+      );
+    });
   }, []);
 
   return (
@@ -110,7 +100,6 @@ const App = () => {
       sx={{ justifyContent: "flex-start", alignItems: "stretch" }}
     >
       <div className="main-content">
-
         <h2>Users</h2>
         <CategoryWrapper
           changePress={changePress}

@@ -6,7 +6,7 @@ import { admin, createRandomAccount, createRandomProduct } from "./db_values";
 import type { Product, Account } from "@app/common";
 import { Color } from "@app/common";
 import { redisClient, toNewProduct } from "../src/utils";
-import { faker } from '@faker-js/faker';
+import { faker } from "@faker-js/faker";
 
 const accountAmount = 50;
 const productAmount = 5;
@@ -20,14 +20,20 @@ beforeAll(() => {
 
 beforeEach(async () => {
     accounts = [
-        ...new Map(Array.from({ length: accountAmount }, () => createRandomAccount())
-            .map(acc => [acc.username, acc])
-        ).values()
+        ...new Map(
+            Array.from({ length: accountAmount }, () => createRandomAccount()).map((acc) => [
+                acc.username,
+                acc,
+            ]),
+        ).values(),
     ];
     products = [
-        ...new Map(Array.from({ length: productAmount }, () => createRandomProduct())
-            .map(acc => [acc.name, acc])
-        ).values()
+        ...new Map(
+            Array.from({ length: productAmount }, () => createRandomProduct()).map((acc) => [
+                acc.name,
+                acc,
+            ]),
+        ).values(),
     ];
     await initDb();
     await clearDatabase();
@@ -54,7 +60,6 @@ beforeEach(async () => {
         .post("/api/login")
         .send({ ...admin });
     token = login.body.token;
-
 });
 
 afterAll(() => {
@@ -63,17 +68,14 @@ afterAll(() => {
 });
 
 describe("Products with correct token", () => {
-
     test("get products", async () => {
-        const response = await request(app)
-            .get("/api/product")
-            .expect(200);
+        const response = await request(app).get("/api/product").expect(200);
         const body: unknown[] = response.body;
         expect(body).toBeArray();
-        const fetchedProducts = body.map(p => toNewProduct(p));
+        const fetchedProducts = body.map((p) => toNewProduct(p));
         expect(response.body).toEqual(products);
         for (const p of fetchedProducts) {
-            const found = fetchedProducts.find(x => x.name === p.name);
+            const found = fetchedProducts.find((x) => x.name === p.name);
             expect(found).toBeDefined();
             expect(found).toEqual(p);
         }
@@ -82,9 +84,11 @@ describe("Products with correct token", () => {
     test("add new products", async () => {
         const newProductAmount = 6;
         const newProducts = [
-            ...new Map(Array.from({ length: newProductAmount }, () => createRandomProduct(faker.food.ingredient()))
-                .map(acc => [acc.name, acc])
-            ).values()
+            ...new Map(
+                Array.from({ length: newProductAmount }, () =>
+                    createRandomProduct(faker.food.ingredient()),
+                ).map((acc) => [acc.name, acc]),
+            ).values(),
         ];
         for (const newProduct of newProducts) {
             // Add the new drink
@@ -94,18 +98,14 @@ describe("Products with correct token", () => {
                 .send(newProduct)
                 .expect(200);
 
-            const response = await request(app)
-                .get("/api/product")
-                .expect(200);
+            const response = await request(app).get("/api/product").expect(200);
 
             expect(response.body).toContainEqual(newProduct);
         }
-        const response = await request(app)
-            .get("/api/product")
-            .expect(200);
+        const response = await request(app).get("/api/product").expect(200);
         const body: unknown[] = response.body;
         expect(body).toBeArray();
-        const fetchedProducts: Product[] = body.map(p => toNewProduct(p));
+        const fetchedProducts: Product[] = body.map((p) => toNewProduct(p));
         for (const p of newProducts) {
             expect(fetchedProducts).toContainEqual(p);
         }
@@ -114,15 +114,13 @@ describe("Products with correct token", () => {
     test("update values of a drink", async () => {
         // Will the previous test affect this?
         const priceChange = 150;
-        const updatedProducts: Product[] = products.map(p =>
-        ({
+        const updatedProducts: Product[] = products.map((p) => ({
             ...p,
             newName: faker.food.ingredient(),
             pricein: p.pricein + priceChange,
             priceout: p.priceout + priceChange,
-            color: faker.helpers.arrayElement(Object.values(Color))
-        })
-        );
+            color: faker.helpers.arrayElement(Object.values(Color)),
+        }));
         for (const updatedProduct of updatedProducts) {
             await request(app)
                 .put("/api/product")
@@ -130,17 +128,15 @@ describe("Products with correct token", () => {
                 .send(updatedProduct)
                 .expect(201);
         }
-        const response = await request(app)
-            .get("/api/product")
-            .expect(200);
+        const response = await request(app).get("/api/product").expect(200);
 
         const body: unknown[] = response.body;
         expect(body).toBeArray();
-        const fetchedProducts: Product[] = body.map(p => toNewProduct(p));
+        const fetchedProducts: Product[] = body.map((p) => toNewProduct(p));
 
         // Check updated products exist
         for (const p of updatedProducts) {
-            const found = fetchedProducts.find(x => x.name === p.newName);
+            const found = fetchedProducts.find((x) => x.name === p.newName);
             expect(found).toBeDefined();
             if (p && p.name) {
                 p.name = p.newName!;
@@ -162,16 +158,12 @@ describe("Products with correct token", () => {
                 .set("Authorization", "Bearer " + token)
                 .expect(204);
 
-            const response = await request(app)
-                .get("/api/product")
-                .expect(200);
+            const response = await request(app).get("/api/product").expect(200);
             const body: unknown[] = response.body;
             expect(body).toBeArray();
-            const fetchedProducts = body.map(p => toNewProduct(p));
+            const fetchedProducts = body.map((p) => toNewProduct(p));
             expect(fetchedProducts).not.toContainEqual(p);
             expect(fetchedProducts).toHaveLength(products.length - (i + 1));
-
         }
-
     });
 });

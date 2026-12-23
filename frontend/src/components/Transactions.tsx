@@ -21,43 +21,37 @@ const Transactions = () => {
   useEffect(() => {
     try {
       if (selectedUser) {
-        axios.get(`/api/transaction/${selectedUser.id!}?page=${page}`)
-          .then(res => {
-            startTransition(() => {
-              setTrans(res.data);
-
-            })
-          });
-      } else {
-        axios.get("/api/transaction?page=" + page)
-          .then(res => {
-            startTransition(() => {
-              setTrans(res.data);
-
-            })
-          });
-      }
-      axios.get("/api/account")
-        .then(res => {
+        axios.get(`/api/transaction/${selectedUser.id!}?page=${page}`).then((res) => {
           startTransition(() => {
-            setUsers(res.data);
-
-          })
+            setTrans(res.data);
+          });
         });
+      } else {
+        axios.get("/api/transaction?page=" + page).then((res) => {
+          startTransition(() => {
+            setTrans(res.data);
+          });
+        });
+      }
+      axios.get("/api/account").then((res) => {
+        startTransition(() => {
+          setUsers(res.data);
+        });
+      });
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
-        toast.error("Failed to fetch transaction data: " + e.response?.data)
+        toast.error("Failed to fetch transaction data: " + e.response?.data);
       } else if (e instanceof Error) {
-        toast.error(e.message)
+        toast.error(e.message);
       } else {
-        toast.error("Unexpected error " + e)
+        toast.error("Unexpected error " + e);
       }
     }
   }, [page, selectedUser]);
 
   const fetchNewUser = async (id: number) => {
     const res = await axios.get(`/api/transaction/${id}?page=${1}`);
-    setPage(1)
+    setPage(1);
     setTrans(res.data);
   };
 
@@ -85,7 +79,7 @@ const Transactions = () => {
       if (event.target.value.trim() == "") {
         const res = await axios.get("/api/transaction?page=1");
         setSelectedUser(null);
-        setPage(1)
+        setPage(1);
         setTrans(res.data);
       } else {
         const user = users.find((u) => u.username == event.target.value);
@@ -96,19 +90,18 @@ const Transactions = () => {
       }
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
-        toast.error("Error handling new user: " + e.response?.data)
+        toast.error("Error handling new user: " + e.response?.data);
       } else if (e instanceof Error) {
-        toast.error(e.message)
+        toast.error(e.message);
       } else {
-        toast.error("Unexpecte error: " + e)
+        toast.error("Unexpecte error: " + e);
       }
     }
-
   };
 
   const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
-  }
+  };
   return (
     <div className="transactions-container">
       <FormControl className="form-control">
@@ -141,16 +134,13 @@ const Transactions = () => {
                 <td>{transaction.amount}</td>
                 <td>{(transaction.sum / 100).toFixed(2)}</td>
                 <td>
-                  {new Date(transaction.transaction_date).toLocaleString(
-                    "fi-FI",
-                    {
-                      year: "numeric",
-                      month: "numeric",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    }
-                  )}
+                  {new Date(transaction.transaction_date).toLocaleString("fi-FI", {
+                    year: "numeric",
+                    month: "numeric",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </td>
               </tr>
             ))}

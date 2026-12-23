@@ -4,7 +4,15 @@ import { EMPTY_DRAFT } from "./UpdateBalance";
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import type { Account, UpdateAccount } from "@app/common";
 import NewUser from "./NewAccount";
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, TextField } from "@mui/material";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  TextField,
+} from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import "../../styling/balanceadmin.scss";
 import { toast } from "react-toastify";
@@ -27,12 +35,12 @@ const BalanceAdmin = () => {
 
   const token = useMemo(
     () => JSON.parse(window.localStorage.getItem("loggedPiikkiAdmin")!).token as string,
-    []
+    [],
   );
 
   const requestOptions: AxiosRequestConfig = useMemo(
-    () => ({ headers: { "Content-Type": "application/json", "Authorization": token } }),
-    [token]
+    () => ({ headers: { "Content-Type": "application/json", Authorization: token } }),
+    [token],
   );
 
   const {
@@ -55,8 +63,7 @@ const BalanceAdmin = () => {
     void queryClient.invalidateQueries({ queryKey: ACCOUNTS_KEY });
   }, [queryClient]);
 
-  const balanceSum =
-    accounts.map((a) => a.balance!).reduce((a, b) => a + b, 0) / 100;
+  const balanceSum = accounts.map((a) => a.balance!).reduce((a, b) => a + b, 0) / 100;
 
   const updateDraft = useCallback((id: number, patch: Partial<Draft>) => {
     setDrafts((prev) => ({ ...prev, [id]: { ...(prev[id] ?? EMPTY_DRAFT), ...patch } }));
@@ -105,12 +112,11 @@ const BalanceAdmin = () => {
           " | " +
           pad((u.balance / 100).toFixed(2), balanceWidth) +
           " | " +
-          pad(String(u.closed), closedWidth)
+          pad(String(u.closed), closedWidth),
       )
       .join("\n");
 
     return `${header}\n${separator}\n${data}`;
-
   }, [requestOptions]);
 
   // Only fetched once the dialog is actually opened. The key is nested under
@@ -122,27 +128,33 @@ const BalanceAdmin = () => {
     staleTime: 30_000,
   });
 
-  const changePiikkiStatus = useCallback(async (account: Account) => {
-    try {
-      await axios.put("/api/account/closed", account, requestOptions);
-      invalidateAccounts();
-    } catch (e: unknown) {
-      if (axios.isAxiosError(e)) {
-        const message = e?.response?.data && e.response.data !== "" ?
-          e.response.data : e.message;
-        toast.error("Error fetching products: " + message)
-      } else {
-        toast.error("Failed to update piikki status: ")
+  const changePiikkiStatus = useCallback(
+    async (account: Account) => {
+      try {
+        await axios.put("/api/account/closed", account, requestOptions);
+        invalidateAccounts();
+      } catch (e: unknown) {
+        if (axios.isAxiosError(e)) {
+          const message = e?.response?.data && e.response.data !== "" ? e.response.data : e.message;
+          toast.error("Error fetching products: " + message);
+        } else {
+          toast.error("Failed to update piikki status: ");
+        }
+        console.log(e);
       }
-      console.log(e);
-    }
-  }, [requestOptions, invalidateAccounts]);
+    },
+    [requestOptions, invalidateAccounts],
+  );
 
   // Closes every open tab with balance <= 0, the same as the daily cron job.
   const handleCloseTabs = async () => {
     setConfirmCloseTabs(false);
     try {
-      const { data } = await axios.post<{ closed: number; message: string }>("/api/account/closed/empty", {}, requestOptions);
+      const { data } = await axios.post<{ closed: number; message: string }>(
+        "/api/account/closed/empty",
+        {},
+        requestOptions,
+      );
       toast.success(data.message);
       invalidateAccounts();
     } catch (e: unknown) {
@@ -161,20 +173,19 @@ const BalanceAdmin = () => {
       if (!draft) {
         return [];
       }
-      const changed =
-        draft.change !== 0 ||
-        draft.newName !== "" ||
-        draft.pincode !== "";
+      const changed = draft.change !== 0 || draft.newName !== "" || draft.pincode !== "";
       if (!changed) {
         return [];
       }
-      return [{
-        ...account,
-        balance: account.balance! + draft.change * 100,
-        newName: draft.newName,
-        change: draft.change * 100,
-        pincode: draft.pincode
-      }];
+      return [
+        {
+          ...account,
+          balance: account.balance! + draft.change * 100,
+          newName: draft.newName,
+          change: draft.change * 100,
+          pincode: draft.pincode,
+        },
+      ];
     });
     if (updatedChangeUsers.length == 0) {
       return;
@@ -192,31 +203,34 @@ const BalanceAdmin = () => {
     }
   };
 
-  const handleDelete = useCallback(async (id: number) => {
-    try {
-      await axios.delete(`/api/account/${id}`, requestOptions);
-      setDrafts((prev) => {
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      });
-      setExpandedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      invalidateAccounts();
-    } catch (e: unknown) {
-      if (axios.isAxiosError(e)) {
-        toast.error("Error deleting account: " + e.response?.data)
-      } else if (e instanceof Error) {
-        toast.error(e.message)
-      } else {
-        toast.error("Unexpected error: " + e)
+  const handleDelete = useCallback(
+    async (id: number) => {
+      try {
+        await axios.delete(`/api/account/${id}`, requestOptions);
+        setDrafts((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+        setExpandedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+        invalidateAccounts();
+      } catch (e: unknown) {
+        if (axios.isAxiosError(e)) {
+          toast.error("Error deleting account: " + e.response?.data);
+        } else if (e instanceof Error) {
+          toast.error(e.message);
+        } else {
+          toast.error("Unexpected error: " + e);
+        }
+        console.log(e);
       }
-      console.log(e);
-    }
-  }, [requestOptions, invalidateAccounts]);
+    },
+    [requestOptions, invalidateAccounts],
+  );
 
   // The typed characters land immediately, the re-filter runs at transition priority
   // and is interrupted by the next keystroke.
@@ -264,15 +278,8 @@ const BalanceAdmin = () => {
         changePiikkiStatus={changePiikkiStatus}
         handleDelete={handleDelete}
       />
-      <Dialog
-        open={showStats}
-        onClose={() => setShowStats(false)}
-        fullWidth
-        maxWidth="xs"
-      >
-        <DialogTitle>
-          Piikki balances
-        </DialogTitle>
+      <Dialog open={showStats} onClose={() => setShowStats(false)} fullWidth maxWidth="xs">
+        <DialogTitle>Piikki balances</DialogTitle>
         <DialogContentText style={{ overflowX: "auto" }}>
           <pre
             style={{
@@ -286,7 +293,6 @@ const BalanceAdmin = () => {
             {stats}
           </pre>
         </DialogContentText>
-
       </Dialog>
 
       <Dialog open={confirmCloseTabs} onClose={() => setConfirmCloseTabs(false)}>

@@ -40,10 +40,10 @@ body {
 }
 
 .box-container {
-  background-color:  var(--dark-grey);
+  background-color: var(--dark-grey);
   border-radius: var(--radius);
   max-width: var(--content-width);
-  margin: 0; 
+  margin: 0;
   display: flex;
   gap: 1rem;
   align-items: center;
@@ -69,7 +69,7 @@ input {
   border: 1px solid var(--border);
   border-radius: 4px;
   box-sizing: content-box;
-  background:  rgba(255, 255, 255, 0.01) !important;
+  background: rgba(255, 255, 255, 0.01) !important;
   margin: 0;
   padding: 14px;
 }
@@ -103,10 +103,9 @@ input {
   }
 
   &.closed {
-    >div {
+    > div {
       background-color: #1c1010;
     }
-
   }
 }
 
@@ -125,7 +124,6 @@ input {
     input {
       padding: 16px;
     }
-
   }
 }
 

@@ -90,9 +90,7 @@ const UpdateBalance: React.FC<{
               helperText="Empty keeps the current name"
               fullWidth
               value={draft.newName}
-              onChange={({ target }) =>
-                updateDraft(account.id!, { newName: target.value })
-              }
+              onChange={({ target }) => updateDraft(account.id!, { newName: target.value })}
             />
             <TextField
               label="New pin"
@@ -140,26 +138,17 @@ const UpdateBalance: React.FC<{
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
               >
-                <DialogTitle id="alert-dialog-title">
-                  {"Poistatko käyttäjän?"}
-                </DialogTitle>
+                <DialogTitle id="alert-dialog-title">{"Poistatko käyttäjän?"}</DialogTitle>
                 <DialogContent>
                   <DialogContentText id="alert-dialog-description">
                     Haluatko varmasti poistaa käyttäjän {account.username}
                   </DialogContentText>
                 </DialogContent>
                 <DialogActions>
-                  <Button
-                    variant="contained"
-                    color="error"
-                    onClick={handleClose}
-                  >
+                  <Button variant="contained" color="error" onClick={handleClose}>
                     EI
                   </Button>
-                  <Button
-                    variant="contained"
-                    onClick={() => handleDelete(account.id!)}
-                  >
+                  <Button variant="contained" onClick={() => handleDelete(account.id!)}>
                     KYLLÄ
                   </Button>
                 </DialogActions>

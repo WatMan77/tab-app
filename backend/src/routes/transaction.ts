@@ -117,40 +117,59 @@ router.post("/", async (req, res) => {
         await cleanRedisAccounts();
 
 
+        // Each user is charged on their own: a failure is reported in errorList (207 or 400) and
+        // never undoes the users already charged.
         for (const user of transaction.users) {
-            const accountInfo = (await db`
-                SELECT pincode, unlocked_until
-                FROM account
-                WHERE id = ${user.id!}
-                `);
-            // Pincode required only if unlocked_until has passed
-            const account = accountInfo[0];
-            const needsPincode =
-                account.unlocked_until && account.unlocked_until !== null &&
-                account.pincode && account.pincode !== null &&
-                normalize(new Date(account.unlocked_until)) < normalize(new Date());
-
-            if (needsPincode) {
-                if (!Bun.password.verifySync(user.pincode ?? "", accountInfo[0].pincode)) {
-                    errorList.push("Wrong pincode for " + user.username);
+            try {
+                const accountInfo = (await db`
+                    SELECT pincode, unlocked_until
+                    FROM account
+                    WHERE id = ${user.id!}
+                    `);
+                const account = accountInfo[0];
+                if (!account) {
+                    errorList.push("Unknown account " + user.username);
                     continue;
                 }
+                // Pincode required only if unlocked_until has passed
+                const needsPincode =
+                    account.unlocked_until && account.unlocked_until !== null &&
+                    account.pincode && account.pincode !== null &&
+                    normalize(new Date(account.unlocked_until)) < normalize(new Date());
+
+                // Checked before the DB transaction opens, so the slow hash doesn't hold a connection
+                if (needsPincode) {
+                    if (!Bun.password.verifySync(user.pincode ?? "", account.pincode)) {
+                        errorList.push("Wrong pincode for " + user.username);
+                        continue;
+                    }
+                }
+                // The rows and the balance change commit together or not at all
+                await db.begin(async (tx) => {
+                    for (const line of lines) {
+                        await tx`
+                            INSERT INTO transaction (user_id, product_name, amount, sum)
+                            VALUES (${user.id!.toString()}, ${line.name}, ${line.amount.toString()}, ${line.sum.toFixed(0)})
+                            `;
+                    }
+                    // Keyed on id, like the pin lookup above. Keying this on username meant a renamed
+                    // or stale username matched zero rows: the transaction rows were still written,
+                    // nothing was charged, and the handler returned 200.
+                    const updated = await tx`
+                        UPDATE account
+                        SET balance = balance - ${totalCost.toFixed(0)}
+                        WHERE id = ${user.id!.toString()}
+                        `;
+                    // Throwing rolls back this user's rows, so nothing is logged without being charged
+                    if (updated.count !== 1) {
+                        throw new Error("Account not charged");
+                    }
+                });
+            } catch (e) {
+                console.log("Transaction failed for " + user.username);
+                console.log(e);
+                errorList.push("Transaction failed for " + user.username);
             }
-            for (const line of lines) {
-                await db`
-                    INSERT INTO transaction (user_id, product_name, amount, sum)
-                    VALUES (${user.id!.toString()}, ${line.name}, ${line.amount.toString()}, ${line.sum.toFixed(0)})
-                    RETURNING *
-                    `;
-            }
-            // Keyed on id, like the pin lookup above. Keying this on username meant a renamed or
-            // stale username matched zero rows: the transaction rows were still written, nothing
-            // was charged, and the handler returned 200.
-            await db`
-            UPDATE account
-            SET balance = balance - ${totalCost.toFixed(0)}
-            WHERE id = ${user.id!.toString()}
-            `;
         }
         if (errorList.length > 0 && errorList.length !== transaction.users.length) {
             return res.status(207).send(errorList);

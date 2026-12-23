@@ -5,8 +5,10 @@ const toNewAccount = (object: unknown): Account => {
     if (isValidAccount(object)) {
         return {
             ...object,
+            // Missing (undefined) means no unlock date too: new Date(undefined) is an Invalid Date,
+            // which Postgres rejects
             unlocked_until:
-                object.unlocked_until === null
+                object.unlocked_until === null || object.unlocked_until === undefined
                     ? null
                     : new Date(object.unlocked_until!)
         } as Account;

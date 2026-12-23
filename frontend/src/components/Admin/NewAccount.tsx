@@ -1,10 +1,7 @@
-import {
-  TextField,
-  Button,
-} from "@mui/material";
+import { TextField, Button } from "@mui/material";
 import { useState } from "react";
 import CurrencyInput from "react-currency-input-field";
-import axios from 'axios';
+import axios from "axios";
 import { toast } from "react-toastify";
 
 const NewUser: React.FC<{ fetchUsers: () => void }> = ({ fetchUsers }) => {
@@ -28,13 +25,13 @@ const NewUser: React.FC<{ fetchUsers: () => void }> = ({ fetchUsers }) => {
     }
     const token = JSON.parse(userInfo!).token;
     const requestOptions = {
-      headers: { "Content-Type": "application/json", "Authorization": token }
+      headers: { "Content-Type": "application/json", Authorization: token },
     };
     const body = {
       username,
       balance: Math.floor(balance), // Without this could casue some issues with decimals
       pincode: null,
-      unlocked_until: null
+      unlocked_until: null,
     };
     try {
       await axios.post("/api/account", body, requestOptions);
@@ -43,13 +40,12 @@ const NewUser: React.FC<{ fetchUsers: () => void }> = ({ fetchUsers }) => {
       setUsername("");
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
-        const message = e?.response?.data && e.response.data !== "" ?
-          e.response.data : e.message;
-        toast.error("Couldn't create new user: " + message)
+        const message = e?.response?.data && e.response.data !== "" ? e.response.data : e.message;
+        toast.error("Couldn't create new user: " + message);
       } else if (e instanceof Error) {
-        toast.error(e.message)
+        toast.error(e.message);
       } else {
-        toast.error("Unexpected error")
+        toast.error("Unexpected error");
       }
     }
   };

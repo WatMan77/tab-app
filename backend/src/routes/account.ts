@@ -1,9 +1,9 @@
-import express from 'express';
+import express from "express";
 import { db } from "../database";
-import type { Account } from '@app/common';
-import { cleanRedisAccounts, toNewAccount } from '../utils';
-import { validateToken } from '../middlewares';
-import { redisClient } from '../utils';
+import type { Account } from "@app/common";
+import { cleanRedisAccounts, toNewAccount } from "../utils";
+import { validateToken } from "../middlewares";
+import { redisClient } from "../utils";
 const router = express.Router();
 
 const CACHE_ACCOUNT_TRANSACTIONS = "accounts:transactions";
@@ -11,7 +11,6 @@ const CACHE_ACCOUNTS = "accounts";
 
 router.get("/transactions", async (_req, res) => {
     try {
-
         const cached = await redisClient.get(CACHE_ACCOUNT_TRANSACTIONS);
         if (cached) {
             return res.status(200).send(JSON.parse(cached));
@@ -87,7 +86,6 @@ router.delete("/:id", validateToken, async (req, res) => {
         await redisClient.del(CACHE_ACCOUNTS);
 
         return res.status(200).send("User deleted successfully");
-
     } catch (e) {
         console.log(e);
         res.status(400).send(e);
@@ -98,11 +96,13 @@ router.patch("/unlockUntil", async (req, res) => {
     try {
         await cleanRedisAccounts();
         const body: { id: number; pincode: string; unlocked_until: string } = req.body;
-        const hash = (await db`
+        const hash = (
+            await db`
         SELECT pincode
         FROM account
         WHERE id = ${body.id}
-        `)[0];
+        `
+        )[0];
 
         if (!hash) {
             return res.status(404).send("No such account");
@@ -152,13 +152,12 @@ router.patch("/unlockUntil", async (req, res) => {
 });
 
 router.get("/stats", validateToken, async (_req, res) => {
-
     try {
-        const accounts = (await db`
+        const accounts = await db`
         SELECT username, balance, closed
         FROM account
         ORDER BY username ASC
-        `);
+        `;
         return res.status(200).send(accounts);
     } catch (e) {
         console.log(e);
@@ -166,5 +165,4 @@ router.get("/stats", validateToken, async (_req, res) => {
     }
 });
 
-
-export { router as accountRouter }; 
+export { router as accountRouter };

@@ -14,7 +14,7 @@ import {
 } from "@mui/material";
 import CurrencyInput from "react-currency-input-field";
 import DeleteIcon from "@mui/icons-material/Delete";
-import axios from 'axios';
+import axios from "axios";
 
 import { Color, type Product } from "@app/common";
 import { useState } from "react";
@@ -74,7 +74,7 @@ const EditProduct: React.FC<{
   const handleUpdate = async () => {
     const token = JSON.parse(userInfo!).token;
     const requestOptions = {
-      headers: { "Content-Type": "application/json", "Authorization": token }
+      headers: { "Content-Type": "application/json", Authorization: token },
     };
     const body = {
       name: product.name,
@@ -88,20 +88,19 @@ const EditProduct: React.FC<{
       fetchProducts();
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
-        toast.error("Failed to update product: " + e.response?.data)
+        toast.error("Failed to update product: " + e.response?.data);
       } else if (e instanceof Error) {
-        toast.error(e.message)
+        toast.error(e.message);
       } else {
-        toast.error("Unexpected error")
+        toast.error("Unexpected error");
       }
     }
-
   };
 
   const handleDelete = async () => {
     const token = JSON.parse(userInfo!).token;
     const requestOptions = {
-      headers: { "Content-Type": "application/json", "Authorization": token },
+      headers: { "Content-Type": "application/json", Authorization: token },
     };
     try {
       const productName: string = encodeURIComponent(product.name);
@@ -109,16 +108,14 @@ const EditProduct: React.FC<{
       fetchProducts();
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
-        const message = e?.response?.data && e.response.data !== "" ?
-          e.response.data : e.message;
-        toast.error("Failed to delete: " + message)
+        const message = e?.response?.data && e.response.data !== "" ? e.response.data : e.message;
+        toast.error("Failed to delete: " + message);
       } else if (e instanceof Error) {
-        toast.error(e.message)
+        toast.error(e.message);
       } else {
-        toast.error("Unexpected error")
+        toast.error("Unexpected error");
       }
     }
-
   };
 
   return (
@@ -154,12 +151,7 @@ const EditProduct: React.FC<{
           {colorMenuItems()}
         </Select>
       </FormControl>
-      <Button
-        variant="contained"
-        color="secondary"
-        disabled={!changed}
-        onClick={handleUpdate}
-      >
+      <Button variant="contained" color="secondary" disabled={!changed} onClick={handleUpdate}>
         Update
       </Button>
 
@@ -177,9 +169,7 @@ const EditProduct: React.FC<{
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
       >
-        <DialogTitle id="alert-dialog-title">
-          {"Poistatko tuotteen?"}
-        </DialogTitle>
+        <DialogTitle id="alert-dialog-title">{"Poistatko tuotteen?"}</DialogTitle>
         <DialogContent>
           <DialogContentText id="alert-dialog-description">
             Haluatko varmasti poistaa tuotteen {product.name}

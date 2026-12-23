@@ -1,7 +1,7 @@
 import express from "express";
 import { db } from "../database";
-import type { Log, LogInformation, Transaction } from '@app/common';
-import { cleanRedisAccounts, toNewTransaction } from '../utils';
+import type { Log, LogInformation, Transaction } from "@app/common";
+import { cleanRedisAccounts, toNewTransaction } from "../utils";
 
 const router = express.Router();
 
@@ -10,8 +10,7 @@ router.get("/", async (req, res) => {
         const page = parseInt(req.query["page"]?.toString() ?? "") || 1;
         const limit = 50;
         const offset = (page - 1) * limit;
-        const transactions: Log[] =
-            await db`SELECT t.*, a.*
+        const transactions: Log[] = await db`SELECT t.*, a.*
          FROM transaction AS t
          JOIN account a ON a.id=t.user_id
          ORDER BY transaction_date DESC
@@ -20,7 +19,7 @@ router.get("/", async (req, res) => {
         const count = await db`SELECT COUNT(*) FROM transaction;`;
         const returnObj: LogInformation = {
             count: Number.parseInt(count[0].count),
-            logs: transactions
+            logs: transactions,
         };
         res.status(200).send(returnObj);
     } catch (e) {
@@ -49,18 +48,17 @@ router.get("/:id", async (req, res) => {
         const page = parseInt(req.query["page"]?.toString() ?? "") || 1;
         const limit = 50;
         const offset = (page - 1) * limit;
-        const transactions: Log[] =
-            (await db`SELECT t.*, a.*
+        const transactions: Log[] = await db`SELECT t.*, a.*
          FROM transaction AS t
          JOIN account a ON a.id=t.user_id
          WHERE a.id=${id}
          ORDER BY transaction_date DESC
          OFFSET ${offset}
-         LIMIT ${limit};`);
+         LIMIT ${limit};`;
         const count = await db`SELECT COUNT(*) from transaction WHERE user_id=${id};`;
         const returnObj: LogInformation = {
             count: Number.parseInt(count[0].count),
-            logs: transactions
+            logs: transactions,
         };
         res.status(200).send(returnObj);
     } catch (e) {
@@ -71,12 +69,12 @@ router.get("/:id", async (req, res) => {
 
 router.post("/", async (req, res) => {
     /*
-    * The object received is
-    * { items: { name: string, amount: number }[], users: Account[], other?: number }
-    *
-    * Prices are NOT taken from the request. They used to be, which meant an unauthenticated
-    * caller could name its own pricein and credit or debit any account by any amount.
-    */
+     * The object received is
+     * { items: { name: string, amount: number }[], users: Account[], other?: number }
+     *
+     * Prices are NOT taken from the request. They used to be, which meant an unauthenticated
+     * caller could name its own pricein and credit or debit any account by any amount.
+     */
 
     try {
         const transaction: Transaction = toNewTransaction(req.body);
@@ -85,7 +83,7 @@ router.post("/", async (req, res) => {
         // The product table is small, so one read is cheaper than a query per item.
         const priced = await db`SELECT name, pricein FROM product`;
         const prices = new Map<string, number>(
-            priced.map((p: { name: string; pricein: number }) => [p.name, p.pricein])
+            priced.map((p: { name: string; pricein: number }) => [p.name, p.pricein]),
         );
 
         const unknown = transaction.items
@@ -116,16 +114,15 @@ router.post("/", async (req, res) => {
         // key for 600 s, so the admin Balances page would show pre-purchase balances
         await cleanRedisAccounts();
 
-
         // Each user is charged on their own: a failure is reported in errorList (207 or 400) and
         // never undoes the users already charged.
         for (const user of transaction.users) {
             try {
-                const accountInfo = (await db`
+                const accountInfo = await db`
                     SELECT pincode, unlocked_until
                     FROM account
                     WHERE id = ${user.id!}
-                    `);
+                    `;
                 const account = accountInfo[0];
                 if (!account) {
                     errorList.push("Unknown account " + user.username);
@@ -133,8 +130,10 @@ router.post("/", async (req, res) => {
                 }
                 // Pincode required only if unlocked_until has passed
                 const needsPincode =
-                    account.unlocked_until && account.unlocked_until !== null &&
-                    account.pincode && account.pincode !== null &&
+                    account.unlocked_until &&
+                    account.unlocked_until !== null &&
+                    account.pincode &&
+                    account.pincode !== null &&
                     normalize(new Date(account.unlocked_until)) < normalize(new Date());
 
                 // Checked before the DB transaction opens, so the slow hash doesn't hold a connection
@@ -185,7 +184,6 @@ router.post("/", async (req, res) => {
         console.log(e);
         res.status(400).send(e);
     }
-
 });
 
 export { router as transactionRouter };

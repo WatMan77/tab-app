@@ -2,6 +2,6 @@
 #   docker compose -f docker-compose.yml -f docker-compose.ci.yml --env-file .env.production up ...
 # It turns on the reset/seed endpoints the tests need. Never use this file in real production.
 services:
-    backend:
-        environment:
-            ENABLE_TEST_ENDPOINTS: "true"
+  backend:
+    environment:
+      ENABLE_TEST_ENDPOINTS: "true"

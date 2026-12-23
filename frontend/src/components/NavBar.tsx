@@ -13,7 +13,7 @@ const NavBar = () => {
 
   const logout = () => {
     window.localStorage.removeItem("loggedPiikkiAdmin");
-    window.location.href = "/"
+    window.location.href = "/";
   };
 
   const adminOrLogout = (logged: string | null) => {
@@ -25,11 +25,7 @@ const NavBar = () => {
       );
     } else {
       return (
-        <Button
-          className="nav-item"
-          key="login"
-          onClick={() => navigate("/adminlogin")}
-        >
+        <Button className="nav-item" key="login" onClick={() => navigate("/adminlogin")}>
           Login
         </Button>
       );
@@ -41,25 +37,13 @@ const NavBar = () => {
       <Button className="nav-item" key="home" onClick={() => navigate("/")}>
         Koti
       </Button>
-      <Button
-        className="nav-item"
-        key="transactions"
-        onClick={() => navigate("/transactions")}
-      >
+      <Button className="nav-item" key="transactions" onClick={() => navigate("/transactions")}>
         Tapahtumat
       </Button>
-      <Button
-        className="nav-item"
-        key="changes"
-        onClick={() => navigate("/changes")}
-      >
+      <Button className="nav-item" key="changes" onClick={() => navigate("/changes")}>
         Muutokset
       </Button>
-      <Button
-        className="nav-item"
-        key="pricelist"
-        onClick={() => navigate("/pricelist")}
-      >
+      <Button className="nav-item" key="pricelist" onClick={() => navigate("/pricelist")}>
         Viivat
       </Button>
     </>
@@ -67,18 +51,10 @@ const NavBar = () => {
 
   const adminPages = (
     <>
-      <Button
-        className="nav-item"
-        key="balances"
-        onClick={() => navigate("/balances")}
-      >
+      <Button className="nav-item" key="balances" onClick={() => navigate("/balances")}>
         Balances
       </Button>
-      <Button
-        className="nav-item"
-        key="products"
-        onClick={() => navigate("/products")}
-      >
+      <Button className="nav-item" key="products" onClick={() => navigate("/products")}>
         Products
       </Button>
     </>

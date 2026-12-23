@@ -10,7 +10,6 @@ const CategoryWrapper: React.FC<{
   nameFilter: string;
   setNameFilter: (name: string) => void;
 }> = ({ users, changePress, nameFilter, setNameFilter }) => {
-
   const sortedByDate = useCallback(() => {
     const usersCopy = [...users];
     const f = usersCopy.sort((a, b) => {
@@ -27,9 +26,7 @@ const CategoryWrapper: React.FC<{
   const filteredByName = useCallback(
     (name: string): { user: Account; pressed: boolean }[] => {
       const searched = new Set(
-        users.filter((u) =>
-          u.user.username.toLowerCase().includes(name.toLowerCase())
-        )
+        users.filter((u) => u.user.username.toLowerCase().includes(name.toLowerCase())),
       );
       users.forEach((x) => {
         if (x.pressed) {
@@ -38,7 +35,7 @@ const CategoryWrapper: React.FC<{
       });
       return [...searched];
     },
-    [users]
+    [users],
   );
 
   const buildFilteredUsers = useCallback(
@@ -63,13 +60,10 @@ const CategoryWrapper: React.FC<{
 
       return [...finalMap.values()];
     },
-    [users, sortedByDate, filteredByName]
+    [users, sortedByDate, filteredByName],
   );
 
-  const filtered = useMemo(
-    () => buildFilteredUsers(nameFilter),
-    [buildFilteredUsers, nameFilter]
-  );
+  const filtered = useMemo(() => buildFilteredUsers(nameFilter), [buildFilteredUsers, nameFilter]);
 
   const handleChange = (name: string) => {
     setNameFilter(name);
@@ -92,11 +86,9 @@ const CategoryWrapper: React.FC<{
           onChange={({ target }) => handleChange(target.value)}
         />
       </div>
-      {
-        filtered.map((f) => (
-          <UserBlock user={f} changePress={changePress} key={f.user.username} />
-        ))
-      }
+      {filtered.map((f) => (
+        <UserBlock user={f} changePress={changePress} key={f.user.username} />
+      ))}
     </div>
   );
 };

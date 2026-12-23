@@ -1,15 +1,23 @@
 import type { Product, Account } from "@app/common";
 import Drink from "./DrinkComponent";
 import { useRef, useState } from "react";
-import { Stack, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from "@mui/material";
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs, { Dayjs } from 'dayjs';
-import { toast } from 'react-toastify';
+import {
+  Stack,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+} from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs, { Dayjs } from "dayjs";
+import { toast } from "react-toastify";
 import Other from "./OtherDrink";
 import "../styling/aside.scss";
-import axios from 'axios';
+import axios from "axios";
 
 // POST /api/transaction answers with an array of per-user error strings ("Wrong pincode for X")
 // on both 207 (some users charged) and 400 (nobody charged)
@@ -42,8 +50,8 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
 }) => {
   const [sum, setSum] = useState(0);
   const [other, setOther] = useState<string>("");
-  const [pendingUsers, setPendingUsers] = useState<{ user: Account, pressed: boolean }[]>([]);
-  const [confirmedUsers, setConfirmedUsers] = useState<{ user: Account, pressed: boolean }[]>([]);
+  const [pendingUsers, setPendingUsers] = useState<{ user: Account; pressed: boolean }[]>([]);
+  const [confirmedUsers, setConfirmedUsers] = useState<{ user: Account; pressed: boolean }[]>([]);
   const [enteredPin, setEnteredPin] = useState("");
   const [pinError, setPinError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
@@ -80,17 +88,17 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
   };
 
   const resetAll = () => {
-    setEnteredPin("")
-    setConfirmedUsers([])
-    setPendingUsers([])
-    setSum(0)
-    setOther("")
-    setPinError(null)
-    resetStates()
-    setSelectedDate(dayjs())
-    requestInFlight.current = false
-    setBusy(false)
-  }
+    setEnteredPin("");
+    setConfirmedUsers([]);
+    setPendingUsers([]);
+    setSum(0);
+    setOther("");
+    setPinError(null);
+    resetStates();
+    setSelectedDate(dayjs());
+    requestInFlight.current = false;
+    setBusy(false);
+  };
 
   const confirm = async (finalUsers: Account[]) => {
     // Names and quantities only. The server prices these from the product table; it used to
@@ -105,15 +113,15 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
       const response = await axios.post(
         "/api/transaction",
         { items, users: finalUsers, other: otherCents() },
-        requestOptions
+        requestOptions,
       );
       // 207 means some users were charged and some were rejected. Axios resolves on 207, so
       // without this a partial failure is indistinguishable from a success.
       if (response.status === 207) {
         toast.error(
           "Some users were not charged: " +
-          describeServerError(response.data, "the server did not say which ones"),
-          { autoClose: 10000 }
+            describeServerError(response.data, "the server did not say which ones"),
+          { autoClose: 10000 },
         );
       }
       // Still reset: the users who succeeded are already charged and nothing rolls back, so
@@ -123,11 +131,11 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
         const message = describeServerError(e?.response?.data, e.message);
-        toast.error("Error sending transactions: " + message)
+        toast.error("Error sending transactions: " + message);
       } else if (e instanceof Error) {
-        toast.error(e.message)
+        toast.error(e.message);
       } else {
-        toast.error("Unexpected error")
+        toast.error("Unexpected error");
       }
 
       console.log(e);
@@ -178,7 +186,9 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
 
     if (stillToCharge.length === 0) {
       // Everybody was skipped, so nothing is sent and the order is kept as it is for a retry
-      toast.warn("Skipped " + skipped.user.username + ". Nobody left to charge, the order was kept");
+      toast.warn(
+        "Skipped " + skipped.user.username + ". Nobody left to charge, the order was kept",
+      );
       return;
     }
 
@@ -190,7 +200,7 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
   // straight through, so the parameter has to admit undefined
   const handleUnlock = async (date: Date | null | undefined) => {
     if (!date) {
-      return
+      return;
     }
     const subject = pendingUsers[0];
     // A click landing during the dialog's fade-out would otherwise throw inside this async
@@ -203,14 +213,18 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
     setBusy(true);
     try {
       const headers = { "Content-Type": "application/json" };
-      await axios.patch(`/api/account/unlockUntil`, {
-        id: user.id!,
-        pincode: enteredPin,
-        unlocked_until: date
-      }, { headers: headers });
+      await axios.patch(
+        `/api/account/unlockUntil`,
+        {
+          id: user.id!,
+          pincode: enteredPin,
+          unlocked_until: date,
+        },
+        { headers: headers },
+      );
 
       if (pendingUsers.length == 1) {
-        await confirm(confirmedUsers.map(u => u.user).concat({ ...user, pincode: enteredPin }));
+        await confirm(confirmedUsers.map((u) => u.user).concat({ ...user, pincode: enteredPin }));
         setEnteredPin("");
 
         return;
@@ -219,33 +233,36 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
       // Remove unlocked user from pending. The pin travels with the user, because "One time"
       // writes back the same expired unlocked_until, so the backend verifies the pin again
       // when the transaction is posted.
-      setConfirmedUsers((prev) => prev.concat({
-        ...subject,
-        user: { ...user, pincode: enteredPin }
-      }))
+      setConfirmedUsers((prev) =>
+        prev.concat({
+          ...subject,
+          user: { ...user, pincode: enteredPin },
+        }),
+      );
       setPendingUsers((prev) => prev.slice(1));
       // Otherwise the next user's dialog opens pre-filled with this user's pin, with every
       // duration button already enabled
       setEnteredPin("");
       setPinError(null);
-
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
-        setPinError(describeServerError(e?.response?.data, e.message || "Unexpected error in sending pin"))
+        setPinError(
+          describeServerError(e?.response?.data, e.message || "Unexpected error in sending pin"),
+        );
       } else if (e instanceof Error) {
-        setPinError(e.message)
+        setPinError(e.message);
       } else {
-        setPinError("Unexpected error")
+        setPinError("Unexpected error");
       }
       setTimeout(() => {
-        setPinError(null)
-      }, 5000)
-      console.log(e)
+        setPinError(null);
+      }, 5000);
+      console.log(e);
     } finally {
       requestInFlight.current = false;
       setBusy(false);
     }
-  }
+  };
 
   return (
     <div className="aside">
@@ -282,13 +299,13 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
                 Boolean(u.user.has_pincode) &&
                 Boolean(u.user.unlocked_until) &&
                 new Date(u.user.unlocked_until!).getTime() < now;
-              const pending = users.filter(needsPin)
-              const confirmed = users.filter(u => !needsPin(u))
+              const pending = users.filter(needsPin);
+              const confirmed = users.filter((u) => !needsPin(u));
               if (pending.length == 0 && confirmed.length > 0) {
-                void runConfirm(confirmed.map(u => u.user))
+                void runConfirm(confirmed.map((u) => u.user));
               } else {
                 setPendingUsers(pending);
-                setConfirmedUsers(confirmed)
+                setConfirmedUsers(confirmed);
               }
             }}
           >
@@ -308,9 +325,7 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
           </Button>
         </div>
       </div>
-      <Dialog
-        maxWidth="md"
-        open={pendingUsers.length > 0}>
+      <Dialog maxWidth="md" open={pendingUsers.length > 0}>
         <DialogTitle>Enter pin for {pendingUsers[0]?.user.username}</DialogTitle>
         <DialogContent>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -330,26 +345,63 @@ const ProductContainer: React.FC<ProductContainerProps> = ({
             helperText={pinError}
           />
         </DialogContent>
-        <DialogActions >
-          <Button className="pin-button" onClick={handleSkip} variant="contained" color="error" disabled={busy}>
+        <DialogActions>
+          <Button
+            className="pin-button"
+            onClick={handleSkip}
+            variant="contained"
+            color="error"
+            disabled={busy}
+          >
             Skip
           </Button>
-          <Button className="pin-button" onClick={() => handleUnlock(pendingUsers[0]?.user.unlocked_until)} variant="contained" disabled={enteredPin.length === 0 || busy}>
+          <Button
+            className="pin-button"
+            onClick={() => handleUnlock(pendingUsers[0]?.user.unlocked_until)}
+            variant="contained"
+            disabled={enteredPin.length === 0 || busy}
+          >
             One time
           </Button>
-          <Button className="pin-button" onClick={() => handleUnlock(new Date(Date.now() + 60 * 60 * 1000))} variant="contained" disabled={enteredPin.length === 0 || busy}>
+          <Button
+            className="pin-button"
+            onClick={() => handleUnlock(new Date(Date.now() + 60 * 60 * 1000))}
+            variant="contained"
+            disabled={enteredPin.length === 0 || busy}
+          >
             1h
           </Button>
-          <Button className="pin-button" onClick={() => handleUnlock(new Date(Date.now() + 3 * 60 * 60 * 1000))} variant="contained" disabled={enteredPin.length === 0 || busy}>
+          <Button
+            className="pin-button"
+            onClick={() => handleUnlock(new Date(Date.now() + 3 * 60 * 60 * 1000))}
+            variant="contained"
+            disabled={enteredPin.length === 0 || busy}
+          >
             3h
           </Button>
-          <Button className="pin-button" onClick={() => handleUnlock(new Date(Date.now() + 8 * 60 * 60 * 1000))} variant="contained" disabled={enteredPin.length === 0 || busy}>
+          <Button
+            className="pin-button"
+            onClick={() => handleUnlock(new Date(Date.now() + 8 * 60 * 60 * 1000))}
+            variant="contained"
+            disabled={enteredPin.length === 0 || busy}
+          >
             8h
           </Button>
-          <Button className="pin-button" onClick={() => handleUnlock(selectedDate!.toDate())} variant="contained" disabled={enteredPin.length === 0 || busy}>
+          <Button
+            className="pin-button"
+            onClick={() => handleUnlock(selectedDate!.toDate())}
+            variant="contained"
+            disabled={enteredPin.length === 0 || busy}
+          >
             Custom time
           </Button>
-          <Button className="pin-button" onClick={() => handleUnlock(new Date(Date.now() + 200 * 365 * 24 * 60 * 60 * 1000))} variant="contained" color="error" disabled={enteredPin.length === 0 || busy}>
+          <Button
+            className="pin-button"
+            onClick={() => handleUnlock(new Date(Date.now() + 200 * 365 * 24 * 60 * 60 * 1000))}
+            variant="contained"
+            color="error"
+            disabled={enteredPin.length === 0 || busy}
+          >
             Permanent
           </Button>
         </DialogActions>

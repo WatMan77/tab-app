@@ -10,12 +10,10 @@ import {
   type SelectChangeEvent,
 } from "@mui/material";
 import { Color } from "@app/common";
-import axios from 'axios';
+import axios from "axios";
 import { toast } from "react-toastify";
 
-const NewProduct: React.FC<{ fetchProducts: () => void }> = ({
-  fetchProducts,
-}) => {
+const NewProduct: React.FC<{ fetchProducts: () => void }> = ({ fetchProducts }) => {
   const [name, setName] = useState("");
   const [priceIn, setPriceIn] = useState("");
   const [priceOut, setPriceOut] = useState("");
@@ -65,7 +63,7 @@ const NewProduct: React.FC<{ fetchProducts: () => void }> = ({
   const handleNewDrink = async () => {
     const token = JSON.parse(userInfo!).token;
     const requestOptions = {
-      headers: { "Content-Type": "application/json", "Authorization": token },
+      headers: { "Content-Type": "application/json", Authorization: token },
     };
 
     const body = {
@@ -84,13 +82,12 @@ const NewProduct: React.FC<{ fetchProducts: () => void }> = ({
       fetchProducts();
     } catch (e: unknown) {
       if (axios.isAxiosError(e)) {
-        const message = e?.response?.data && e.response.data !== "" ?
-          e.response.data : e.message;
-        toast.error("Failed to create product: " + message)
+        const message = e?.response?.data && e.response.data !== "" ? e.response.data : e.message;
+        toast.error("Failed to create product: " + message);
       } else if (e instanceof Error) {
-        toast.error(e.message)
+        toast.error(e.message);
       } else {
-        toast.error("Unexpected error)")
+        toast.error("Unexpected error)");
       }
       console.log(e);
     }

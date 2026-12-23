@@ -4,11 +4,9 @@ import type { UpdateAccount } from "@app/common";
 import { cleanRedisAccounts, cleanRedisChange, toNewAccount } from "../utils";
 import { validateToken } from "../middlewares";
 
-
 const router = express.Router();
 
 router.put("/", validateToken, async (req, res) => {
-
     const { accounts } = req.body;
     try {
         const confirmedAccounts: UpdateAccount[] = accounts.map((o: unknown) => toNewAccount(o));
@@ -32,7 +30,7 @@ router.put("/", validateToken, async (req, res) => {
             if (a.newName && a.newName.trim() !== "") {
                 await db`UPDATE account SET username = ${a.newName} WHERE id = ${a.id!.toString()}`;
             }
-        };
+        }
         await cleanRedisAccounts();
         await cleanRedisChange();
         res.status(201).send("OK");

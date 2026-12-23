@@ -10,7 +10,7 @@ const toNewAccount = (object: unknown): Account => {
             unlocked_until:
                 object.unlocked_until === null || object.unlocked_until === undefined
                     ? null
-                    : new Date(object.unlocked_until!)
+                    : new Date(object.unlocked_until!),
         } as Account;
     } else {
         console.log(object);
@@ -21,14 +21,11 @@ const toNewAccount = (object: unknown): Account => {
 const isValidAccount = (account: unknown): account is Account => {
     if (typeof account !== "object" || account === null) return false;
     const acc = account as Record<string, unknown>;
-    const hasValidId =
-        typeof acc["id"] === "undefined" || typeof acc["id"] === "number";
+    const hasValidId = typeof acc["id"] === "undefined" || typeof acc["id"] === "number";
     const hasValidBalance =
         typeof acc["balance"] === "undefined" || typeof acc["balance"] === "number";
     const hasValidPin =
-        !acc["pincode"] ||
-        acc["pincode"] === null ||
-        typeof acc["pincode"] === "string"
+        !acc["pincode"] || acc["pincode"] === null || typeof acc["pincode"] === "string";
     const hasValidUnlockDate =
         !acc["unlocked_until"] ||
         acc["unlocked_until"] === null ||
@@ -36,7 +33,7 @@ const isValidAccount = (account: unknown): account is Account => {
         (typeof acc["unlocked_until"] === "string" && !isNaN(Date.parse(acc["unlocked_until"])));
 
     const valAcc =
-        typeof acc["username"] === 'string' &&
+        typeof acc["username"] === "string" &&
         hasValidBalance &&
         hasValidId &&
         hasValidPin &&
@@ -44,7 +41,6 @@ const isValidAccount = (account: unknown): account is Account => {
 
     return valAcc;
 };
-
 
 // Product object validation
 const toNewProduct = (object: unknown): Product => {
@@ -74,7 +70,7 @@ const toNewTransaction = (object: unknown): Transaction => {
 
 const isValidTransaction = (transaction: unknown): transaction is Transaction => {
     if (typeof transaction !== "object" || transaction === null) return false;
-    const trans = transaction as Record<string, unknown>
+    const trans = transaction as Record<string, unknown>;
 
     // "other" is the free amount in cents. It is the only money figure the client supplies, so it
     // has to be a non-negative integer; everything else is priced from the product table.
@@ -92,20 +88,22 @@ const isValidTransaction = (transaction: unknown): transaction is Transaction =>
         hasValidOther &&
         // Amounts must be whole and positive: the database CHECK would otherwise fire partway
         // through the per-user loop, after earlier users had already been charged.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        trans["items"].every((item: any) =>
-            item &&
-            typeof item.name === "string" &&
-            item.name.length > 0 &&
-            typeof item.amount === "number" &&
-            Number.isInteger(item.amount) &&
-            item.amount >= 1) &&
+        trans["items"].every(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (item: any) =>
+                item &&
+                typeof item.name === "string" &&
+                item.name.length > 0 &&
+                typeof item.amount === "number" &&
+                Number.isInteger(item.amount) &&
+                item.amount >= 1,
+        ) &&
         trans["users"].every(isValidAccount)
     );
 };
 
 const redisClient = await createClient({
-    url: Bun.env["REDIS_URL"]
+    url: Bun.env["REDIS_URL"],
 })
     .on("error", (err) => console.log("Redis Client Error", err))
     .connect();
@@ -143,5 +141,14 @@ const commonFieldMap = <T extends object>(expected: T, received: any): T => {
 
 const normalize = (date: Date) => new Date(Math.floor(date.getTime() / 1000) * 1000);
 
-
-export { toNewAccount, toNewProduct, toNewTransaction, redisClient, cleanRedisAccounts, cleanRedisProducts, cleanRedisChange, commonFieldMap, normalize };
+export {
+    toNewAccount,
+    toNewProduct,
+    toNewTransaction,
+    redisClient,
+    cleanRedisAccounts,
+    cleanRedisProducts,
+    cleanRedisChange,
+    commonFieldMap,
+    normalize,
+};

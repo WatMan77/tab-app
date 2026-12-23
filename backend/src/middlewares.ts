@@ -1,8 +1,6 @@
 import jwt from "jsonwebtoken";
-import type { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from "express";
 import { db } from "./database";
-
-
 
 const validateToken = (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -12,10 +10,10 @@ const validateToken = (req: Request, res: Response, next: NextFunction) => {
         }
 
         const token = authorization.replace("Bearer ", "");
-        const decodedToken = jwt.verify(token, process.env['SECRET']!);
+        const decodedToken = jwt.verify(token, process.env["SECRET"]!);
         if (!decodedToken) {
             console.log("Token invalid!");
-            return res.status(401).json({ error: 'token invalid' });
+            return res.status(401).json({ error: "token invalid" });
         }
 
         // Attach the decoded token to the request for later use if needed
@@ -24,7 +22,7 @@ const validateToken = (req: Request, res: Response, next: NextFunction) => {
         next(); // Proceed to the next middleware or route handler
     } catch (e) {
         console.log(e);
-        return res.status(401).json({ error: 'token invalid' });
+        return res.status(401).json({ error: "token invalid" });
     }
 };
 
@@ -38,7 +36,6 @@ const requireAdminIfExists = async (req: Request, res: Response, next: NextFunct
         }
 
         return validateToken(req, res, next);
-
     } catch (e) {
         console.error(e);
         return res.status(500).json({ error: "Failed to check admin existence" });

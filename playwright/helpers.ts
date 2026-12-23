@@ -8,10 +8,10 @@ import type { Page } from "@playwright/test";
 export const confirmChanges = async (page: Page): Promise<void> => {
     await Promise.all([
         page.waitForResponse(
-            (r) => r.url().includes("/api/balance") && r.request().method() === "PUT"
+            (r) => r.url().includes("/api/balance") && r.request().method() === "PUT",
         ),
         page.waitForResponse(
-            (r) => /\/api\/account(\?|$)/.test(r.url()) && r.request().method() === "GET"
+            (r) => /\/api\/account(\?|$)/.test(r.url()) && r.request().method() === "GET",
         ),
         page.getByText("Confirm change").click(),
     ]);
@@ -30,4 +30,4 @@ export const gotoBalances = async (page: Page): Promise<void> => {
 // The account rows on /balances. Scoping to them keeps a username click off the identically
 // named buttons on the front page.
 export const accountRow = (page: Page, username: string) =>
-    page.locator('.account').filter({ hasText: username }).first();
+    page.locator(".account").filter({ hasText: username }).first();

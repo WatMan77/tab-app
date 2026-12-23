@@ -1,0 +1,5 @@
+# Commits that `git blame` skips. Enable with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format the codebase with bun fmt
+e2906f65ce4972b2d0b1c8911b57da8afd0dcb2c
